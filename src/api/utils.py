@@ -1,4 +1,6 @@
 from flask import jsonify, url_for
+import re
+from werkzeug.security import generate_password_hash, check_password_hash
 
 class APIException(Exception):
     status_code = 400
@@ -39,3 +41,17 @@ def generate_sitemap(app):
         <p>Start working on your project by following the <a href="https://start.4geeksacademy.com/starters/full-stack" target="_blank">Quick Start</a></p>
         <p>Remember to specify a real endpoint path like: </p>
         <ul style="text-align: left;">"""+links_html+"</ul></div>"
+
+def password_security_check(password):
+    patron = r"^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[!¡?¿@#$&*+-_.;:\"]).{8,}$"
+    if re.match(patron, password):
+        return True
+    else:
+        return False
+
+def set_password(password, salt):
+    return generate_password_hash(f'{password}{salt}')
+
+
+def check_password(pass_hash, password, salt):
+    return check_password_hash(pass_hash, f'{password}{salt}')
